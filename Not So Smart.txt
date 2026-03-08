@@ -306,3 +306,4 @@ The `set_cookie` field in the JSON response leaks the flag directly from the `Se
 
 ```
 KICTF{sm4rt3rm41l_n0t_s0_sm4rt_4ft3r_4ll}
+
