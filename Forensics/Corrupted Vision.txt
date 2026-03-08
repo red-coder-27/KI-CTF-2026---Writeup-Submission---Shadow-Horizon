@@ -1,0 +1,33 @@
+#############description ################
+Title    : Corrupted Vision
+Category : Forensics
+Points   : 350
+
+Our intelligence team intercepted a suspicious image file 
+being passed between unknown parties. At first glance, 
+it appears to be nothing more than a blank white image — 
+but our analysts suspect there's more than meets the eye.
+
+Dig deeper. Not everything is what it seems.
+The real secret isn't in plain sight — 
+someone went through great lengths to hide it.
+
+Step 1 → Open decoy.png         (sees blank white image)
+Step 2 → Inspect PNG chunks     (finds fake flag + Google Drive URL)
+Step 3 → Download from Drive    (gets challenge.png)
+Step 4 → file challenge.png     (realizes it's corrupted)
+Step 5 → Analyze with xxd/hexedit (finds 3 corruptions in header)
+Step 6 → Fix PNG signature      (byte[1]: 0x58 → 0x50)
+Step 7 → Fix IHDR chunk name    (byte[15]: 0x58 → 0x52)
+Step 8 → Recalculate IHDR CRC   (replace 9F3EB69F with correct value)
+Step 9 → Open fixed PNG         (KICTF{y0u_f1nd_th3_c0rrupt3d_0n3} 🚩)
+
+## for calc of crc ###
+# One liner to get CRC from any PNG file:
+python3 -c "
+import zlib
+d = open('challenge.png','rb').read()
+c = zlib.crc32(d[12:29]) & 0xFFFFFFFF
+print(f'CRC: {c:08X}')
+print(f'Bytes: {(c>>24)&0xFF:02X} {(c>>16)&0xFF:02X} {(c>>8)&0xFF:02X} {c&0xFF:02X}')
+"

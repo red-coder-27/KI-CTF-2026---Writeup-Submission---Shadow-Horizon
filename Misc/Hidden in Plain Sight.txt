@@ -1,0 +1,19 @@
+####### description ########
+CTF CHALLENGE: Hidden in Plain Sight         
+Category : Misc          
+Difficulty: Easy                            
+                                      
+Our security team intercepted a suspicious file package
+from an unknown source. The package contains an image
+and a server log file.
+
+steps :
+1 -> unzip the chall.zip -> img.jpeg , access.log
+2 -> open access.log -> base 64 text cDQ1NXcwcmQgIA==
+3 -> decode  -> password : p455w0rd
+4 -> steghide extract -sf img.jpeg 
+5 -> enter passphrase:p455w0rd
+6 -> flag wrote to secret.txt -> flag in rot13 
+
+
+KICTF{th15_15_e45y_fl49} ->  easy chall

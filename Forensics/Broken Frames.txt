@@ -1,0 +1,105 @@
+#################description ###############
+Title: Broken Frames
+Category: Forensics 
+Points: 300
+
+An anonymous source leaked this strange animation.
+It plays. It loops. It looks normal.
+
+The first thing you see is never the last thing you find.
+Every frame has a heartbeat, measured in 1/100th of a second.
+100 heartbeats in total — but only certain numbers have always 
+stood apart from the rest in mathematics.
+What do those special moments whisper when you listen closely?
+
+
+Download: animation.gif
+
+
+###################  calc duration of each frame ##########
+
+from PIL import Image
+
+gif_path = "animation.gif"
+gif = Image.open(gif_path)
+
+print(f"Total frames: {gif.n_frames}\n")
+
+total_centiseconds = 0
+
+for i in range(gif.n_frames):
+    gif.seek(i)
+
+    # GIF duration is stored in milliseconds
+    duration_ms = gif.info.get("duration", 0)
+
+    # Convert milliseconds → centiseconds
+    centiseconds = duration_ms // 10
+
+    total_centiseconds += centiseconds
+
+    # i + 1 for human-readable frame numbering
+    print(f"Frame {i + 1:03d} → {centiseconds} centiseconds")
+
+print(f"\nTotal animation duration: {total_centiseconds} centiseconds")
+
+
+
+################ script for extracting prime no. and convert into ascii #################
+
+
+from PIL import Image
+import math
+
+def is_prime(n):
+    if n < 2:
+        return False
+    for i in range(2, int(math.sqrt(n)) + 1):
+        if n % i == 0:
+            return False
+    return True
+
+
+gif = Image.open("animation.gif")
+
+flag = ""
+
+for i in range(gif.n_frames):
+    frame_number = i + 1   # 1-based indexing for humans
+
+    gif.seek(i)
+    delay_ms = gif.info.get("duration", 0)
+    delay_cs = delay_ms // 10  # milliseconds → centiseconds
+
+    if is_prime(frame_number):
+        try:
+            char = chr(delay_cs)
+            flag += char
+            print(f"Frame {frame_number:03d} → {delay_cs} → '{char}'")
+        except ValueError:
+            pass  # skip invalid ASCII values
+
+print("\nDecoded Flag:")
+print(flag)
+
+
+### writeups ##############
+The provided file is a GIF (animation.gif) with 100 frames.
+
+The first frame shows a visible flag, which is a fake (red herring).
+
+GIFs store per-frame delay (timing) metadata that can hide data.
+
+Frame delays were extracted using Python (Pillow).
+
+Most frames have small delays (5–15 centiseconds) → noise.
+
+Prime-numbered frames contain larger delay values.
+
+Delay values on prime frames fall in the printable ASCII range.
+
+Only prime frames were selected and their delays converted to ASCII.
+
+Concatenating the decoded characters reveals the flag.
+
+Final flag obtained: KICTF{th15_15_pr1m3_t1m3}
